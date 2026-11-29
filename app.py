@@ -584,6 +584,7 @@ menu = st.sidebar.radio(
         [
             "🌐 Public Dashboard & Enquiry",
             "⚡ Cyber WPM Typing Arena",
+            "🚀 AI Social & Cyber Marketing Desk",
             "🎓 Student Self-Service Portal",
             "⚡ Bulk Session & Attendance Desk",
             "📇 Attendance Kiosk",
@@ -594,7 +595,7 @@ menu = st.sidebar.radio(
             "👨‍🏫 Faculty Desk & Honorarium",
             "🔐 Director Master Command Center"
         ]
- )
+)
 st.sidebar.write("### ☁️ Cloud & Google Sheet")
 if st.sidebar.button("📥 Pull / Restore Data from Google Sheet", use_container_width=True):
     items = restore_database_from_cloud(conn)
@@ -2417,7 +2418,77 @@ elif menu == "⚡ Cyber WPM Typing Arena":
         st.dataframe(df_lb, use_container_width=True, hide_index=True)
     else:
         st.info("No typing records yet. Be the first student to claim the Gold Code Warrior Badge!")
+# =============================================================
+# 🚀 AI SOCIAL & CYBER MARKETING DESK (GEMINI POWERED)
+# =============================================================
+elif menu == "🚀 AI Social & Cyber Marketing Desk":
+    st.markdown("""
+    <div style="background: linear-gradient(135deg, #090d16 0%, #1e1b4b 100%); padding: 22px; border-radius: 12px; border: 1px solid #a855f7; color: white; margin-bottom: 25px; box-shadow: 0 4px 20px rgba(168, 85, 247, 0.25);">
+        <h2 style="margin:0; color:#c084fc; font-family:monospace; letter-spacing:1px;">🚀 CYBER AI MARKETING & SOCIAL DESK // NEXT-GEN ENGINE</h2>
+        <p style="margin:5px 0 0 0; color:#cbd5e1; font-size:13px;">Automated AI Viral Campaign Generator for Soft Tech Computers & ZTC</p>
+    </div>
+    """, unsafe_allow_html=True)
 
+    col_m1, col_m2 = st.columns([1, 1])
+    with col_m1:
+        campaign_type = st.selectbox(
+            "Select Campaign Target:",
+            [
+                "🔥 New Admission Open (Cyber / High-Tech Style)",
+                "📲 WhatsApp Status & Broadcast (Instant Attention)",
+                "📸 Instagram Reel & Carousel Viral Caption",
+                "⚡ WPM Typing Challenge & Certification Mania",
+                "💡 Computer Literacy & Career Growth (Assam Youth)"
+            ]
+        )
+    with col_m2:
+        output_lang = st.selectbox("Preferred Copy Language:", ["Assamese & English (Dual)", "Assamese Only", "English Only"])
+
+    promo_details = st.text_input("Special Offer / Highlight (Optional):", placeholder="e.g. Free Typing Demo, 20% Discount, Govt Certificate, New Batch Starts Next Monday")
+
+    if st.button("Generate High-Tech Viral Marketing Copy ⚡", use_container_width=True):
+        import urllib.request
+        import json
+
+        api_key = st.secrets.get("GEMINI_API_KEY", "")
+
+        if not api_key:
+            st.error("⚠️ Gemini API Key not found in Streamlit Secrets! Please add GEMINI_API_KEY in App Settings.")
+        else:
+            with st.spinner("🤖 Gemini AI is crafting your high-tech viral marketing copy..."):
+                prompt = f"""
+                You are a world-class marketing copywriter specializing in high-tech institute promotions for 'Soft Tech Computers & ZTC' located in Kamarchuburi, Thelamara, Sonitpur, Assam.
+                Campaign Focus: {campaign_type}
+                Target Language: {output_lang}
+                Special Highlights: {promo_details if promo_details else 'Standard high-tech admission benefits, practical lab, typing tests, govt-recognized certified courses'}
+
+                Generate two distinct marketing formats:
+                1. [WHATSAPP STATUS / BROADCAST] - Punchy, attractive emoji bullet points, urgent call to action, phone contact placeholder, and sleek formatting suitable for fast WhatsApp viewing.
+                2. [INSTAGRAM / FACEBOOK HIGH-TECH POST] - Engaging opening hook, high-tech cyber style body, professional hashtags (including #AssamTech #Thelamara #ComputerEducation #CyberSkills #SoftTechComputers #ZTC), and a clear registration invite.
+
+                Make the tone sound modern, cyber-oriented, ambitious, and encouraging for students and parents in Assam.
+                """
+
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+                headers = {"Content-Type": "application/json"}
+                data = {
+                    "contents": [{"parts": [{"text": prompt}]}]
+                }
+
+                try:
+                    req = urllib.request.Request(url, data=json.dumps(data).encode("utf-8"), headers=headers, method="POST")
+                    with urllib.request.urlopen(req) as response:
+                        res_json = json.loads(response.read().decode("utf-8"))
+                        generated_text = res_json["candidates"][0]["content"]["parts"][0]["text"]
+
+                        st.success("✅ Viral High-Tech Campaign Ready!")
+                        st.markdown(f"""
+                        <div style="background:#0f172a; padding:20px; border-radius:12px; border:1px solid #a855f7; color:#f8fafc; font-size:15px; line-height:1.7; margin-top:15px;">
+                            {generated_text.replace(chr(10), '<br>')}
+                        </div>
+                        """, unsafe_allow_html=True)
+                except Exception as e:
+                    st.error(f"Error communicating with AI engine: {e}")
 # -------------------------------------------------------------
 # 8. DIRECTOR MASTER COMMAND CENTER
 # -------------------------------------------------------------
