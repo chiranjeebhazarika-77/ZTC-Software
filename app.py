@@ -357,12 +357,19 @@ def restore_database_from_cloud(conn):
                 shift = r.get("Shift", "Morning Slot: 07:00 AM - 08:30 AM")
                 stat = r.get("Status", "Active")
                 stage = r.get("Stage", "Admission")
+            try:
                 conn.execute('''
                     INSERT OR REPLACE INTO students (
                         student_id, name, father_name, mobile, course, total_fee, net_fee, shift, status, lifecycle_stage, join_date, ho_reg_no, cert_serial_no
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ''', (sid, name, fname, mob, course, net_fee, net_fee, shift, stat, stage, str(datetime.date.today()), "Pending", "--"))
-        restored_items.append("Students")
+                ''', (sid, name, fname, mob, course, net_fee, net_fee, shift, stat, stage, str(datetime.date.today()), "Pending", "---"))
+            except Exception as e:
+                conn.execute('''
+                    INSERT OR REPLACE INTO students (
+                        student_id, name, father_name, mobile, course, total_fee, net_fee, shift, status
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (sid, name, fname, mob, course, net_fee, net_fee, shift, stat))
+            restored_items.append("students")
 
     df_fee = fetch_sheet_data("fees_db")
     if df_fee is not None and not df_fee.empty:
