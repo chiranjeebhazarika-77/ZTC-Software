@@ -2265,31 +2265,66 @@ elif menu == "👨‍🏫 Faculty Desk & Honorarium":
 # =============================================================
 # ⚡ CYBER WPM TYPING ARENA (GAMIFIED SPEED TEST & BADGES)
 # =============================================================
-
 elif menu == "⚡ Cyber WPM Typing Arena":
     st.markdown("""
-    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); padding: 22px; border-radius: 12px; border: 1px solid #38bdf8; color: white; margin-bottom: 25px;">
-        <h2 style="margin:0; color:#38bdf8; font-family:monospace;">⚡ CYBER TYPING ARENA // SPEED & ACCURACY</h2>
-        <p style="margin:5px 0 0 0; color:#94a3b8; font-size:13px;">Live Performance Tracker & Automated Digital Badge Protocol</p>
+    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); padding: 22px; border-radius: 12px; border: 1px solid #38bdf8; color: white; margin-bottom: 25px; box-shadow: 0 4px 20px rgba(56, 189, 248, 0.2);">
+        <h2 style="margin:0; color:#38bdf8; font-family:monospace; letter-spacing:1px;">⚡ CYBER TYPING ARENA // LIVE SPEED & BADGE</h2>
+        <p style="margin:5px 0 0 0; color:#94a3b8; font-size:13px;">Soft Tech Computers & ZTC Real-Time Keystroke Protocol</p>
     </div>
     """, unsafe_allow_html=True)
 
-    sample_texts = {
-        "Level 1: Basic Tech": "computer software hardware monitor keyboard input output data processor memory storage",
-        "Level 2: Assam & Digital": "assam is developing rapidly in information technology and digital computer education for youth",
-        "Level 3: Pro Cyber": "artificial intelligence and python programming enhance software automation and database engineering efficiency"
+    # Database table initialization
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS typing_leaderboard (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        date TEXT,
+        student_name TEXT,
+        wpm INTEGER,
+        accuracy INTEGER,
+        badge TEXT
+    )
+    """)
+    conn.commit()
+
+    import random
+
+    passages_pool = {
+        "Level 1: Fundamentals (Beginner)": [
+            "computer software hardware monitor keyboard input output data processor memory storage",
+            "operating system file management internet browsing electronic document formatting print spooler",
+            "central processing unit arithmetic logic control unit motherboard system clock peripheral devices"
+        ],
+        "Level 2: Digital Assam & Networks (Intermediate)": [
+            "assam is developing rapidly in information technology and digital computer education for youth",
+            "broadband networking local area connection optical fiber data transfer router server switch gateway",
+            "database management system structured query language tables relational records schema transaction indexing"
+        ],
+        "Level 3: Cyber & Software Engineering (Advanced)": [
+            "artificial intelligence and python programming enhance software automation and database engineering efficiency",
+            "cyber security encryption protocols authorization tokens authentication cloud infrastructure web microservices",
+            "machine learning algorithms analyze predictive computational patterns optimizing multi threaded application pipelines"
+        ]
     }
 
-    col_l1, col_l2 = st.columns([2, 1])
+    col_l1, col_l2, col_l3 = st.columns([2, 1, 1])
     with col_l1:
-        selected_level = st.selectbox("Select Test Level:", list(sample_texts.keys()))
+        selected_level = st.selectbox("Select Test Level:", list(passages_pool.keys()))
     with col_l2:
-        student_roll = st.text_input("Enter Student Roll ID / Name:", placeholder="e.g. STC-101 / Rahul")
+        student_roll = st.text_input("Student Name / Roll ID:", placeholder="e.g. Rahul / STC-101")
+    with col_l3:
+        st.write("")
+        st.write("")
+        if st.button("New Passage 🔄"):
+            st.session_state.current_passage = random.choice(passages_pool[selected_level])
+            st.session_state.typing_start_time = None
 
-    target_text = sample_texts[selected_level]
+    if "current_passage" not in st.session_state:
+        st.session_state.current_passage = random.choice(passages_pool[selected_level])
+
+    target_text = st.session_state.current_passage
 
     st.markdown(f"""
-    <div style="background:#0f172a; padding:15px; border-radius:8px; border-left:4px solid #38bdf8; color:#f1f5f9; font-size:16px; font-family:monospace; margin-bottom:15px;">
+    <div style="background:#0f172a; padding:18px; border-radius:10px; border-left:4px solid #38bdf8; color:#f8fafc; font-size:16px; font-family:monospace; line-height:1.6; margin-bottom:15px; border:1px solid #1e293b;">
         {target_text}
     </div>
     """, unsafe_allow_html=True)
@@ -2297,18 +2332,25 @@ elif menu == "⚡ Cyber WPM Typing Arena":
     if "typing_start_time" not in st.session_state:
         st.session_state.typing_start_time = None
 
-    user_input = st.text_area("Type the text above precisely:", height=100, key="typing_box")
+    user_input = st.text_area("Type the sentence above precisely:", height=100, key="typing_box")
 
     if user_input and st.session_state.typing_start_time is None:
         import time
         st.session_state.typing_start_time = time.time()
 
-    if st.button("Submit & Calculate Score 🚀"):
+    col_b1, col_b2 = st.columns([1, 4])
+    with col_b1:
+        submitted = st.button("Submit Score 🚀", use_container_width=True)
+
+    if submitted:
         import time
-        if st.session_state.typing_start_time is None:
-            st.warning("Please type the sentence first!")
+        import datetime
+        if not user_input.strip():
+            st.warning("⚠️ Please type the sentence first before submitting!")
+        elif not student_roll.strip():
+            st.warning("⚠️ Please enter your Name or Student Roll ID to claim your badge!")
         else:
-            elapsed_time = max(time.time() - st.session_state.typing_start_time, 1)
+            elapsed_time = max(time.time() - (st.session_state.typing_start_time or time.time()), 1)
             st.session_state.typing_start_time = None
 
             words = len(user_input.strip().split())
@@ -2320,6 +2362,7 @@ elif menu == "⚡ Cyber WPM Typing Arena":
             correct_count = sum(1 for tw, rw in zip(typed_words, target_words) if tw == rw)
             accuracy = int((correct_count / len(target_words)) * 100) if target_words else 0
 
+            # Badge Algorithm
             if wpm >= 40 and accuracy >= 90:
                 badge = "🥇 Code Warrior (Gold)"
                 badge_color = "#eab308"
@@ -2330,23 +2373,50 @@ elif menu == "⚡ Cyber WPM Typing Arena":
                 badge = "🥉 Novice Keystroke (Bronze)"
                 badge_color = "#b45309"
 
+            # Auto-save to SQLite database
+            today_date = datetime.date.today().strftime("%d-%b-%Y")
+            conn.execute(
+                "INSERT INTO typing_leaderboard (date, student_name, wpm, accuracy, badge) VALUES (?, ?, ?, ?, ?)",
+                (today_date, student_roll.strip(), wpm, accuracy, badge)
+            )
+            conn.commit()
+
             st.balloons()
             st.markdown(f"""
-            <div style="display:flex; gap:15px; margin-top:15px;">
-                <div style="flex:1; background:#0284c7; color:white; padding:15px; border-radius:8px; text-align:center;">
-                    <h3 style="margin:0;">{wpm}</h3>
-                    <small>Words Per Minute (WPM)</small>
+            <div style="display:flex; gap:15px; margin:20px 0;">
+                <div style="flex:1; background:#0284c7; color:white; padding:18px; border-radius:10px; text-align:center; box-shadow:0 4px 15px rgba(2, 132, 199, 0.3);">
+                    <h2 style="margin:0; font-size:32px;">{wpm}</h2>
+                    <small style="text-transform:uppercase; letter-spacing:1px; font-weight:bold;">Speed (WPM)</small>
                 </div>
-                <div style="flex:1; background:#059669; color:white; padding:15px; border-radius:8px; text-align:center;">
-                    <h3 style="margin:0;">{accuracy}%</h3>
-                    <small>Accuracy</small>
+                <div style="flex:1; background:#059669; color:white; padding:18px; border-radius:10px; text-align:center; box-shadow:0 4px 15px rgba(5, 150, 105, 0.3);">
+                    <h2 style="margin:0; font-size:32px;">{accuracy}%</h2>
+                    <small style="text-transform:uppercase; letter-spacing:1px; font-weight:bold;">Accuracy</small>
                 </div>
-                <div style="flex:1; background:{badge_color}; color:black; padding:15px; border-radius:8px; text-align:center; font-weight:bold;">
-                    <h3 style="margin:0; font-size:16px;">{badge}</h3>
-                    <small>Digital Honor Badge</small>
+                <div style="flex:1; background:{badge_color}; color:#0f172a; padding:18px; border-radius:10px; text-align:center; box-shadow:0 4px 15px rgba(0,0,0,0.2);">
+                    <h2 style="margin:0; font-size:19px; font-weight:bold;">{badge}</h2>
+                    <small style="text-transform:uppercase; letter-spacing:1px; font-weight:bold;">Digital Badge Awarded</small>
                 </div>
             </div>
-            """, unsafe_allow_html=True)                
+            """, unsafe_allow_html=True)
+            st.success(f"Verified & Saved! Congratulations **{student_roll.strip()}**, your score is recorded.")
+
+    # ----------------- CYBER LEADERBOARD SECTION -----------------
+    st.divider()
+    st.markdown("""
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+        <h3 style="margin:0; color:#38bdf8; font-family:monospace;">🏆 TOP SPEED CYBER TYPISTS</h3>
+        <span style="background:#1e293b; color:#38bdf8; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:bold; border:1px solid #38bdf8;">Leaderboard</span>
+    </div>
+    """, unsafe_allow_html=True)
+
+    leaderboard_data = conn.execute("SELECT date, student_name, wpm, accuracy, badge FROM typing_leaderboard ORDER BY wpm DESC, accuracy DESC LIMIT 10").fetchall()
+    if leaderboard_data:
+        import pandas as pd
+        df_lb = pd.DataFrame([dict(r) for r in leaderboard_data])
+        df_lb.columns = ["Date", "Student / Roll ID", "WPM", "Accuracy %", "Honor Badge"]
+        st.dataframe(df_lb, use_container_width=True, hide_index=True)
+    else:
+        st.info("No typing records yet. Be the first student to claim the Gold Code Warrior Badge!")
 
 # -------------------------------------------------------------
 # 8. DIRECTOR MASTER COMMAND CENTER
