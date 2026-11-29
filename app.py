@@ -580,20 +580,21 @@ staff_pin_val = staff_pin_row["value"] if staff_pin_row else "ztc4159"
 # SIDEBAR NAVIGATION
 # ==========================================
 menu = st.sidebar.radio(
-    "Select Operational Desk:",
-    [
-        "🌐 Public Dashboard & Enquiry",
-        "🔑 Student Self-Service Portal",
-        "⚡ Bulk Session & Attendance Desk",
-        "📸 Attendance Kiosk",
-        "📝 Exam & Assessment Desk",
-        "💳 Tuition Fee Fast Counter",
-        "📝 New Candidate Admission",
-        "📚 Daily Class Activity (Lab/Theory)",
-        "👨‍🏫 Faculty Desk & Honorarium",
-        "🔐 Director Master Command Center"
-    ]
-)
+        "Select Operational Desk:",
+        [
+            "🌐 Public Dashboard & Enquiry",
+            "⚡ Cyber WPM Typing Arena",
+            "🎓 Student Self-Service Portal",
+            "⚡ Bulk Session & Attendance Desk",
+            "📇 Attendance Kiosk",
+            "📑 Exam & Assessment Desk",
+            "🧾 Tuition Fee Fast Counter",
+            "📜 New Candidate Admission",
+            "📊 Daily Class Activity (Lab/Theory)",
+            "👨‍🏫 Faculty Desk & Honorarium",
+            "🔐 Director Master Command Center"
+        ]
+ )
 st.sidebar.write("### ☁️ Cloud & Google Sheet")
 if st.sidebar.button("📥 Pull / Restore Data from Google Sheet", use_container_width=True):
     items = restore_database_from_cloud(conn)
@@ -2261,6 +2262,91 @@ elif menu == "👨‍🏫 Faculty Desk & Honorarium":
                 st.dataframe(pd.DataFrame([dict(r) for r in t_logs]), use_container_width=True)
             else:
                 st.info("No punch logs recorded yet.")
+# =============================================================
+# ⚡ CYBER WPM TYPING ARENA (GAMIFIED SPEED TEST & BADGES)
+# =============================================================
+
+elif menu == "⚡ Cyber WPM Typing Arena":
+    st.markdown("""
+    <div style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%); padding: 22px; border-radius: 12px; border: 1px solid #38bdf8; color: white; margin-bottom: 25px;">
+        <h2 style="margin:0; color:#38bdf8; font-family:monospace;">⚡ CYBER TYPING ARENA // SPEED & ACCURACY</h2>
+        <p style="margin:5px 0 0 0; color:#94a3b8; font-size:13px;">Live Performance Tracker & Automated Digital Badge Protocol</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    sample_texts = {
+        "Level 1: Basic Tech": "computer software hardware monitor keyboard input output data processor memory storage",
+        "Level 2: Assam & Digital": "assam is developing rapidly in information technology and digital computer education for youth",
+        "Level 3: Pro Cyber": "artificial intelligence and python programming enhance software automation and database engineering efficiency"
+    }
+
+    col_l1, col_l2 = st.columns([2, 1])
+    with col_l1:
+        selected_level = st.selectbox("Select Test Level:", list(sample_texts.keys()))
+    with col_l2:
+        student_roll = st.text_input("Enter Student Roll ID / Name:", placeholder="e.g. STC-101 / Rahul")
+
+    target_text = sample_texts[selected_level]
+
+    st.markdown(f"""
+    <div style="background:#0f172a; padding:15px; border-radius:8px; border-left:4px solid #38bdf8; color:#f1f5f9; font-size:16px; font-family:monospace; margin-bottom:15px;">
+        {target_text}
+    </div>
+    """, unsafe_allow_html=True)
+
+    if "typing_start_time" not in st.session_state:
+        st.session_state.typing_start_time = None
+
+    user_input = st.text_area("Type the text above precisely:", height=100, key="typing_box")
+
+    if user_input and st.session_state.typing_start_time is None:
+        import time
+        st.session_state.typing_start_time = time.time()
+
+    if st.button("Submit & Calculate Score 🚀"):
+        import time
+        if st.session_state.typing_start_time is None:
+            st.warning("Please type the sentence first!")
+        else:
+            elapsed_time = max(time.time() - st.session_state.typing_start_time, 1)
+            st.session_state.typing_start_time = None
+
+            words = len(user_input.strip().split())
+            minutes = elapsed_time / 60
+            wpm = int(words / minutes) if minutes > 0 else 0
+
+            target_words = target_text.split()
+            typed_words = user_input.strip().split()
+            correct_count = sum(1 for tw, rw in zip(typed_words, target_words) if tw == rw)
+            accuracy = int((correct_count / len(target_words)) * 100) if target_words else 0
+
+            if wpm >= 40 and accuracy >= 90:
+                badge = "🥇 Code Warrior (Gold)"
+                badge_color = "#eab308"
+            elif wpm >= 25 and accuracy >= 80:
+                badge = "🥈 Cyber Cadet (Silver)"
+                badge_color = "#94a3b8"
+            else:
+                badge = "🥉 Novice Keystroke (Bronze)"
+                badge_color = "#b45309"
+
+            st.balloons()
+            st.markdown(f"""
+            <div style="display:flex; gap:15px; margin-top:15px;">
+                <div style="flex:1; background:#0284c7; color:white; padding:15px; border-radius:8px; text-align:center;">
+                    <h3 style="margin:0;">{wpm}</h3>
+                    <small>Words Per Minute (WPM)</small>
+                </div>
+                <div style="flex:1; background:#059669; color:white; padding:15px; border-radius:8px; text-align:center;">
+                    <h3 style="margin:0;">{accuracy}%</h3>
+                    <small>Accuracy</small>
+                </div>
+                <div style="flex:1; background:{badge_color}; color:black; padding:15px; border-radius:8px; text-align:center; font-weight:bold;">
+                    <h3 style="margin:0; font-size:16px;">{badge}</h3>
+                    <small>Digital Honor Badge</small>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)                
 
 # -------------------------------------------------------------
 # 8. DIRECTOR MASTER COMMAND CENTER
