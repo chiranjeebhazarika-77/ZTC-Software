@@ -2469,15 +2469,14 @@ elif menu == "🚀 AI Social & Cyber Marketing Desk":
                 Make the tone sound modern, cyber-oriented, ambitious, and encouraging for students and parents in Assam.
                 """
 
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
                 headers = {
-                    "Content-Type": "application/json",
-                    "x-goog-api-key": api_key
+                    "Content-Type": "application/json"
                 }
                 data = {
                     "contents": [{"parts": [{"text": prompt}]}]
                 }
-
+                
                 try:
                     req = urllib.request.Request(url, data=json.dumps(data).encode("utf-8"), headers=headers, method="POST")
                     with urllib.request.urlopen(req) as response:
