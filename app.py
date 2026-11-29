@@ -2445,7 +2445,6 @@ elif menu == "🚀 AI Social & Cyber Marketing Desk":
         output_lang = st.selectbox("Preferred Copy Language:", ["Assamese & English (Dual)", "Assamese Only", "English Only"])
 
     promo_details = st.text_input("Special Offer / Highlight (Optional):", placeholder="e.g. Free Typing Demo, 20% Discount, Govt Certificate, New Batch Starts Next Monday")
-
     if st.button("Generate High-Tech Viral Marketing Copy ⚡", use_container_width=True):
         import urllib.request
         import json
@@ -2455,6 +2454,7 @@ elif menu == "🚀 AI Social & Cyber Marketing Desk":
         if not api_key:
             st.error("⚠️ Gemini API Key not found in Streamlit Secrets! Please add GEMINI_API_KEY in App Settings.")
         else:
+            api_key = str(api_key).strip().replace('"', '').replace("'", "")
             with st.spinner("🤖 Gemini AI is crafting your high-tech viral marketing copy..."):
                 prompt = f"""
                 You are a world-class marketing copywriter specializing in high-tech institute promotions for 'Soft Tech Computers & ZTC' located in Kamarchuburi, Thelamara, Sonitpur, Assam.
@@ -2469,8 +2469,11 @@ elif menu == "🚀 AI Social & Cyber Marketing Desk":
                 Make the tone sound modern, cyber-oriented, ambitious, and encouraging for students and parents in Assam.
                 """
 
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
-                headers = {"Content-Type": "application/json"}
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={api_key}"
+                headers = {
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": api_key
+                }
                 data = {
                     "contents": [{"parts": [{"text": prompt}]}]
                 }
@@ -2487,8 +2490,12 @@ elif menu == "🚀 AI Social & Cyber Marketing Desk":
                             {generated_text.replace(chr(10), '<br>')}
                         </div>
                         """, unsafe_allow_html=True)
+                except urllib.error.HTTPError as he:
+                    error_details = he.read().decode("utf-8")
+                    st.error(f"Google AI Server Error ({he.code}): {error_details}")
                 except Exception as e:
                     st.error(f"Error communicating with AI engine: {e}")
+   
 # -------------------------------------------------------------
 # 8. DIRECTOR MASTER COMMAND CENTER
 # -------------------------------------------------------------
