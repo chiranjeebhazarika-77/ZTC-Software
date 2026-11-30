@@ -1925,7 +1925,7 @@ elif menu == "📝 New Candidate Admission":
 # -------------------------------------------------------------
 # 6. DAILY CLASS ACTIVITY
 # -------------------------------------------------------------
-elif menu == "📚 Daily Class Activity (Lab/Theory)":
+elif menu == "📊 Daily Class Activity (Lab/Theory)":
     st.subheader("📚 Daily Classroom Activity & Practical Lab Register")
     if verify_staff_access("Daily Class Activity"):
         tab_cl1, tab_cl2 = st.tabs(["📝 Record Today's Class for Student", "📋 Review Daily Class History"])
