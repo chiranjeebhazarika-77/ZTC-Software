@@ -1834,7 +1834,7 @@ Contact: 9101026718"""
 # 5. NEW CANDIDATE ADMISSION (AUTO-FEE FROM CATALOG)
 # -------------------------------------------------------------
 elif menu == "   "📜 New Candidate Admission":
-    st.subheader("📝 Candidate New Admission (Standardized Course Fee Mapping)")
+    st.subheader("📜 Candidate New Admission (Standardized Course Fee Mapping)")
     if verify_staff_access("Admission Desk"):
         existing_students = conn.execute("SELECT student_id FROM students").fetchall()
         year_code = str(datetime.date.today().year)[2:]
