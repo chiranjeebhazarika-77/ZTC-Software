@@ -2080,22 +2080,7 @@ elif menu == "👨‍🏫 Faculty Desk & Honorarium":
     st.info(f"🕒 **Current IST Clock:** `{now_ist.strftime('%I:%M:%S %p (%d-%B-%Y)')}`")
     
     if verify_staff_access("Faculty Desk"):
-        # --- CHECK ADMIN SECRET LOCK FOR TODAY ---
-        today_str = str(datetime.date.today())
-        import os
-        is_unlocked = (st.session_state.get("teacher_unlock_date") == today_str)
-        if os.path.exists("attendance_lock.txt"):
-            try:
-                with open("attendance_lock.txt") as f:
-                    if f.read().strip() == today_str:
-                        is_unlocked = True
-            except:
-                pass
-
-        if not is_unlocked:
-            st.warning("🔒 Teacher attendance window is currently closed. It will open during institute session hours.")
-            st.info("ℹ️ For Student Attendance, Exam Desk, or Admission Desk, please use the sidebar navigation.")
-            st.stop()
+        
         t_tab1, t_tab2, t_tab3 = st.tabs([
             "⏰ Teacher Shift Punch (Strict IST Window)",
             "➕ Register Faculty Member (Detailed)",
