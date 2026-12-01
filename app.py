@@ -764,8 +764,8 @@ Please share the detailed syllabus and class schedule."""
 # -------------------------------------------------------------
 # 2. STUDENT SELF-SERVICE PORTAL (WITH SFPC ELIGIBILITY ENGINE)
 # -------------------------------------------------------------
-elif menu == "🔑 Student Self-Service Portal":
-    st.subheader("🔑 Student Dashboard (Attendance, Passbook, Learning Logs & SFPC Status)")
+elif menu == "🎓 Student Self-Service Portal":
+    st.subheader("🎓 Student Dashboard (Attendance, Passbook, Learning Logs & SFPC Status)")
     
     if "s_auth_id" not in st.session_state:
         st.session_state["s_auth_id"] = None
