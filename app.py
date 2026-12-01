@@ -587,9 +587,9 @@ menu = st.sidebar.radio(
             "🚀 AI Social & Cyber Marketing Desk",
             "🎓 Student Self-Service Portal",
             "⚡ Bulk Session & Attendance Desk",
-            "📇 Attendance Kiosk",
+            "📸 Attendance Kiosk",
             "📑 Exam & Assessment Desk",
-            "🧾 Tuition Fee Fast Counter",
+            "💳 Tuition Fee Fast Counter",
             "📜 New Candidate Admission",
             "📊 Daily Class Activity (Lab/Theory)",
             "👨‍🏫 Faculty Desk & Honorarium",
@@ -1413,8 +1413,8 @@ elif menu == "📸 Attendance Kiosk":
 # ----------------------------------------------------
 # EXAM & ASSESSMENT DESK
 # ----------------------------------------------------
-elif menu == "📝 Exam & Assessment Desk":
-    st.markdown("### 📝 Exam & Assessment Management Desk")
+elif menu == "📑 Exam & Assessment Desk":
+    st.markdown("### 📑 Exam & Assessment Management Desk")
     st.caption("Record Theory & Practical marks, evaluate batch performances, and publish results to the Student Portal.")
 
     if verify_staff_access("Exam Desk"):
