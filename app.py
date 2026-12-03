@@ -338,6 +338,9 @@ def sync_all_to_cloud(conn):
         if not enq_df.empty: push_sheet_async("enquiries_db", enq_df)
         ex_df = pd.DataFrame([dict(r) for r in conn.execute("SELECT student_id as 'Student ID', course as 'Course', exam_title as 'Exam Title', exam_date as 'Exam Date', theory_marks as 'Theory', practical_marks as 'Practical', total_marks as 'Total', max_marks as 'Max Marks', percentage as 'Percentage', grade as 'Grade', recorded_by as 'Recorded By' FROM exam_records").fetchall()])
         if not ex_df.empty: push_sheet_async("exam_records_db", ex_df)
+        # Typing Arena Sync
+        typ_df = pd.DataFrame([dict(r) for r in conn.execute("SELECT * FROM typing_records")])
+        if not typ_df.empty: push_sheet_async("typing_records", typ_df)
     except Exception:
         pass
 
@@ -426,7 +429,56 @@ def restore_database_from_cloud(conn):
                         INSERT INTO attendance (student_id, date, time_in, status, marked_by)
                         VALUES (?, ?, ?, ?, ?)
                     ''', (sid, dt, str(r.get("Time In", "")), str(r.get("Status", "Present")), str(r.get("Marked By", "Office"))))
-        restored_items.append("Attendance")    
+        restored_items.append("Attendance")
+    # Restore Teacher Attendance & Salary Records
+    df_tp = fetch_sheet_data("teacher_attendance")
+    if df_tp is not None and not df_tp.empty:
+        for _, r in df_tp.iterrows():
+            dt = str(r.get("Date", "")).strip()
+            t_name = str(r.get("Teacher Name", "")).strip()
+            sft = str(r.get("Shift", "")).strip()
+            if dt and t_name:
+                chk = conn.execute("SELECT 1 FROM teacher_punches WHERE date=? AND teacher_name=? AND shift=?", (dt, t_name, sft)).fetchone()
+                if not chk:
+                    conn.execute('''
+                        INSERT INTO teacher_punches (date, teacher_name, shift, time_in, time_out, late_mins, penalty_cut, net_batch_earning, status)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ''', (dt, t_name, sft, str(r.get("Time In", "")), str(r.get("Time Out", "")), float(r.get("Late (Mins)", 0) or 0), float(r.get("Penalty Cut", 0) or 0), float(r.get("Net Earning", 0) or 0), str(r.get("Status", "Present"))))
+        restored_items.append("Teacher Attendance")
+
+    # Restore Syllabus & Class Activity Logs
+    df_syl = fetch_sheet_data("syllabus_logs")
+    if df_syl is not None and not df_syl.empty:
+        for _, r in df_syl.iterrows():
+            dt = str(r.get("Date", "")).strip()
+            sid = str(r.get("Student ID", "")).strip()
+            top = str(r.get("Topic Covered", "")).strip()
+            if dt and sid and top:
+                chk = conn.execute("SELECT 1 FROM syllabus_logs WHERE date=? AND student_id=? AND topic=?", (dt, sid, top)).fetchone()
+                if not chk:
+                    conn.execute('''
+                        INSERT INTO syllabus_logs (date, student_id, teacher_name, topic, class_type, remarks)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                    ''', (dt, sid, str(r.get("Teacher", "")), top, str(r.get("Mode", "Regular")), str(r.get("Remarks", ""))))
+        restored_items.append("Syllabus Logs")
+
+    # Restore Typing Records
+    df_typ = fetch_sheet_data("typing_records")
+    if df_typ is not None and not df_typ.empty:
+        for _, r in df_typ.iterrows():
+            try:
+                sid = str(r.get("student_id", r.get("Student ID", ""))).strip()
+                t_date = str(r.get("test_date", r.get("Date", ""))).strip()
+                wpm = float(r.get("wpm", r.get("WPM", 0)) or 0)
+                acc = float(r.get("accuracy", r.get("Accuracy", 0)) or 0)
+                if sid:
+                    conn.execute('''
+                        INSERT INTO typing_records (student_id, wpm, accuracy, time_taken, passage_title, test_date)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                    ''', (sid, wpm, acc, float(r.get("time_taken", 60) or 60), str(r.get("passage_title", "General")), t_date))
+            except Exception:
+                pass
+        restored_items.append("Typing Records")    
     conn.commit()
     return restored_items
 
