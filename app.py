@@ -2421,7 +2421,10 @@ elif menu == "⚡ Cyber WPM Typing Arena":
                 (today_date, student_roll.strip(), wpm, accuracy, badge)
             )
             conn.commit()
-
+            try:
+                sync_all_to_cloud(conn)
+            except Exception:
+                pass
             st.balloons()
             st.markdown(f"""
             <div style="display:flex; gap:15px; margin:20px 0;">
