@@ -2714,52 +2714,53 @@ elif menu == "🔐 Director Master Command Center":
         else:
             st.info("No registered faculty members found in database.")
         # -------------------------------------------------------------
-    # DIRECTOR BACK-DATE ATTENDANCE OVERRIDE (FOR DECEMBER PAYROLL)
-    # -------------------------------------------------------------
-    with st.expander("🛠️ Director Special: Manual / Back-Date Punch-In", expanded=False):
-        st.caption("Manually record or adjust attendance for past dates if required.")
-        
-        t_rows = conn.execute("SELECT name FROM teachers WHERE status='Active'").fetchall()
-        teacher_options = [r["name"] for r in t_rows] if t_rows else ["BIJOY KURMI"]
-        
-        col_d1, col_d2, col_d3 = st.columns(3)
-        with col_d1:
-            sel_t_name = st.selectbox("Select Teacher", options=teacher_options, key="dir_t_name")
-            sel_shift = st.selectbox("Shift", [
-                "Morning Slot: 07:00 AM - 08:30 AM",
-                "Morning Slot: 08:30 AM - 10:00 AM",
-                "Afternoon Slot: 02:00 PM - 03:30 PM",
-                "Evening Slot: 03:30 PM - 05:00 PM"
-            ], key="dir_shift")
+        # DIRECTOR BACK-DATE ATTENDANCE OVERRIDE (FOR DECEMBER PAYROLL)
+        # -------------------------------------------------------------
+        with st.expander("🛠️ Director Special: Manual / Back-Date Punch-In", expanded=False):
+            st.caption("Manually record or adjust attendance for past dates if required.")
             
-        with col_d2:
-            sel_date = st.date_input("Select Date (Back-Date)", value=datetime.date.today(), key="dir_date")
-            sel_status = st.selectbox("Status", ["Present", "Leave", "Half Day"], key="dir_status")
+            t_rows = conn.execute("SELECT name FROM teachers WHERE status='Active'").fetchall()
+            teacher_options = [r["name"] for r in t_rows] if t_rows else ["BIJOY KURMI"]
             
-        with col_d3:
-            t_in = st.text_input("Time In", value="07:00 AM", key="dir_t_in")
-            t_out = st.text_input("Time Out", value="08:30 AM", key="dir_t_out")
-            net_earn = st.number_input("Honorarium / Net Earning (₹)", value=150.0, step=10.0, key="dir_earn")
+            col_d1, col_d2, col_d3 = st.columns(3)
+            with col_d1:
+                sel_t_name = st.selectbox("Select Teacher", options=teacher_options, key="dir_t_name")
+                sel_shift = st.selectbox("Shift", [
+                    "Morning Slot: 07:00 AM - 08:30 AM",
+                    "Morning Slot: 08:30 AM - 10:00 AM",
+                    "Afternoon Slot: 02:00 PM - 03:30 PM",
+                    "Evening Slot: 03:30 PM - 05:00 PM"
+                ], key="dir_shift")
+                
+            with col_d2:
+                sel_date = st.date_input("Select Date (Back-Date)", value=datetime.date.today(), key="dir_date")
+                sel_status = st.selectbox("Status", ["Present", "Leave", "Half Day"], key="dir_status")
+                
+            with col_d3:
+                t_in = st.text_input("Time In", value="07:00 AM", key="dir_t_in")
+                t_out = st.text_input("Time Out", value="08:30 AM", key="dir_t_out")
+                net_earn = st.number_input("Honorarium / Net Earning (₹)", value=150.0, step=10.0, key="dir_earn")
+                
+            late_mins = 0.0
+            pen_cut = 0.0
             
-        late_mins = 0.0
-        pen_cut = 0.0
-        
-        if st.button("💾 Save Back-Date Punch", type="primary", key="save_dir_punch"):
-            d_str = str(sel_date)
-            conn.execute('''
-                INSERT OR REPLACE INTO teacher_punches 
-                (date, teacher_name, shift, time_in, time_out, late_mins, penalty_cut, net_batch_earning, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ''', (d_str, sel_t_name, sel_shift, t_in, t_out, late_mins, pen_cut, net_earn, sel_status))
-            conn.commit()
-            
-            try:
-                sync_all_to_cloud(conn)
-                st.success(f"Record successfully saved and synced to cloud for {sel_t_name} on {d_str}!")
-            except Exception:
-                st.success(f"Record saved locally for {sel_t_name} on {d_str}!")
-            st.rerun()            
-# --- ONE TIME NOVEMBER BACKFILL BUTTON (UP TO NOV 27) ---
+            if st.button("💾 Save Back-Date Punch", type="primary", key="save_dir_punch"):
+                d_str = str(sel_date)
+                conn.execute('''
+                    INSERT OR REPLACE INTO teacher_punches 
+                    (date, teacher_name, shift, time_in, time_out, late_mins, penalty_cut, net_batch_earning, status)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ''', (d_str, sel_t_name, sel_shift, t_in, t_out, late_mins, pen_cut, net_earn, sel_status))
+                conn.commit()
+                
+                try:
+                    sync_all_to_cloud(conn)
+                    st.success(f"Record successfully saved and synced to cloud for {sel_t_name} on {d_str}!")
+                except Exception:
+                    st.success(f"Record saved locally for {sel_t_name} on {d_str}!")
+                st.rerun()
+
+    # --- ONE TIME NOVEMBER BACKFILL BUTTON (UP TO NOV 27) ---
         with st.expander("⚙️ November 1–27 Attendance Backfill (Director Only)"):
             if st.button("📥 Insert Nov 1-27 Backlog Records (39 Present, 14 Leave)", type="secondary"):
                 # Clean existing backlog for Nov 1-27 if any to avoid duplicates
