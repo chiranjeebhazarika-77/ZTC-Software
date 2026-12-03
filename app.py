@@ -2399,7 +2399,10 @@ elif menu == "⚡ Cyber WPM Typing Arena":
             typed_words = user_input.strip().split()
             correct_count = sum(1 for tw, rw in zip(typed_words, target_words) if tw == rw)
             accuracy = int((correct_count / len(target_words)) * 100) if target_words else 0
-
+            # Anti-Cheat: Copy-Paste & Impossible Speed Blocker
+            if elapsed_time < 4.0 or wpm > 130:
+                st.error("🚨 Anti-Cheat Alert: Fast copy-paste detected! Please type each word naturally to record your score.")
+                st.stop()
             # Badge Algorithm
             if wpm >= 40 and accuracy >= 90:
                 badge = "🥇 Code Warrior (Gold)"
