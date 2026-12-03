@@ -2437,7 +2437,26 @@ elif menu == "⚡ Cyber WPM Typing Arena":
             </div>
             """, unsafe_allow_html=True)
             st.success(f"Verified & Saved! Congratulations **{student_roll.strip()}**, your score is recorded.")
-
+            # --- WHATSAPP VIRAL CHALLENGE BUTTON ---
+            import urllib.parse
+            st_name = student_roll.strip() if student_roll else "A Student"
+            share_text = (
+                f"⚡ SPEED CHALLENGE from Soft Tech Computers & ZTC! ⚡\n\n"
+                f"Hey! I just clocked {wpm} WPM with {accuracy}% accuracy on the typing speed arena!\n"
+                f"Can you beat my score?\n\n"
+                f"👉 Take the challenge here: https://stcztc.streamlit.app\n"
+                f"📍 Institute: Soft Tech Computers & ZTC, Kamarchuburi (Center 4159)\n"
+                f"📞 Admission Helpline: 9101026718"
+            )
+            wa_link = f"https://api.whatsapp.com/send?text={urllib.parse.quote(share_text)}"
+            
+            st.markdown("---")
+            st.link_button(
+                label="🚀 Challenge Friends on WhatsApp (Share Score)",
+                url=wa_link,
+                type="primary",
+                use_container_width=True
+            )
     # ----------------- CYBER LEADERBOARD SECTION -----------------
     st.divider()
     st.markdown("""
