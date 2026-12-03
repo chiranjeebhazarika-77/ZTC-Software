@@ -2719,7 +2719,7 @@ elif menu == "🔐 Director Master Command Center":
         with st.expander("🛠️ Director Special: Manual / Back-Date Punch-In", expanded=False):
             st.caption("Manually record or adjust attendance for past dates if required.")
             
-            t_rows = conn.execute("SELECT name FROM teachers WHERE status='Active'").fetchall()
+            t_rows = conn.execute("SELECT DISTINCT name FROM teachers").fetchall()
             teacher_options = [r["name"] for r in t_rows] if t_rows else ["BIJOY KURMI"]
             
             col_d1, col_d2, col_d3 = st.columns(3)
