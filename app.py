@@ -2954,17 +2954,17 @@ This is a gentle reminder that your pending course balance is *₹{due_amt:.2f}*
 💡 Note: You do not need to pay the entire amount at once. You can conveniently clear your pending fees in regular monthly installments (Month-Wise) at the center desk.
 
 Director Contact: 9101026718"""
-            rem_link = f"https://wa.me/91{s_item['mobile']}?text={urllib.parse.quote(raw_rem)}"
-            dues_list.append({
-                "Roll ID": s_id,
-                "Name": s_item["name"],
-                "Mobile": s_item["mobile"],
-                "Course": s_item["course"],
-                "Net Fee": f"₹{net_amt:.2f}",
-                "Paid": f"₹{paid_sum:.2f}",
-                "Due Balance": f"₹{due_amt:.2f}",
-                "Reminder Link": rem_link
-            })
+                    rem_link = f"https://wa.me/91{s_item['mobile']}?text={urllib.parse.quote(raw_rem)}"
+                    dues_list.append({
+                        "Roll ID": s_id,
+                        "Name": s_item["name"],
+                        "Mobile": s_item["mobile"],
+                        "Course": s_item["course"],
+                        "Net Fee": f"₹{net_amt:.2f}",
+                        "Paid": f"₹{paid_sum:.2f}",
+                        "Due Balance": f"₹{due_amt:.2f}",
+                        "Reminder Link": rem_link
+                    })
             if dues_list:
                 dues_df = pd.DataFrame(dues_list)
                 st.dataframe(dues_df[["Roll ID", "Name", "Mobile", "Course", "Net Fee", "Paid", "Due Balance"]], use_container_width=True)
