@@ -449,11 +449,13 @@ def restore_database_from_cloud(conn):
     # Restore Syllabus & Class Activity Logs
     df_syl = fetch_sheet_data("syllabus_logs")
     if df_syl is not None and not df_syl.empty:
+        conn.execute("CREATE TABLE IF NOT EXISTS syllabus_logs (date TEXT, student_id TEXT, teacher_name TEXT, topic TEXT, class_type TEXT, remarks TEXT, mode TEXT, feedback TEXT)")  
         for _, r in df_syl.iterrows():
             dt = str(r.get("Date", "")).strip()
             sid = str(r.get("Student ID", "")).strip()
             top = str(r.get("Topic Covered", "")).strip()
             if dt and sid and top:
+           
                 chk = conn.execute("SELECT 1 FROM syllabus_logs WHERE date=? AND student_id=? AND topic=?", (dt, sid, top)).fetchone()
                 if not chk:
                     conn.execute('''
