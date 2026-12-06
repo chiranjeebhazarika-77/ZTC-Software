@@ -339,7 +339,7 @@ def sync_all_to_cloud(conn):
         ex_df = pd.DataFrame([dict(r) for r in conn.execute("SELECT student_id as 'Student ID', course as 'Course', exam_title as 'Exam Title', exam_date as 'Exam Date', theory_marks as 'Theory', practical_marks as 'Practical', total_marks as 'Total', max_marks as 'Max Marks', percentage as 'Percentage', grade as 'Grade', recorded_by as 'Recorded By' FROM exam_records").fetchall()])
         if not ex_df.empty: push_sheet_async("exam_records_db", ex_df)
         # Typing Arena Sync
-        typ_df = pd.DataFrame([dict(r) for r in conn.execute("SELECT * FROM typing_records")])
+        typ_df = pd.DataFrame([dict(r) for r in conn.execute("SELECT date as 'Timestamp', student_id as 'Student ID', student_name as 'Student Name', wpm as 'WPM', accuracy as 'Accuracy', badge as 'Badge' FROM typing_leaderboard")])
         if not typ_df.empty: push_sheet_async("typing_records", typ_df)
     except Exception:
         pass
