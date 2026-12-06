@@ -2948,10 +2948,13 @@ elif menu == "🔐 Director Master Command Center":
                 if due_amt > 0:
                     raw_rem = f"""📢 *FEE DUE REMINDER - SOFT-TECH COMPUTERS & ZTC*
 Dear {s_item['name']} ({s_item['student_id']}),
-This is a reminder that your course fee installment of *₹{due_amt:.2f}* for course *{s_item['course']}* is pending.
-Please clear the balance at the center desk.
+Course: *{s_item['course']}*
+This is a gentle reminder that your pending course balance is *₹{due_amt:.2f}*.
+
+💡 Note: You do not need to pay the entire amount at once. You can conveniently clear your pending fees in regular monthly installments (Month-Wise) at the center desk.
+
 Director Contact: 9101026718"""
-                    rem_link = f"https://wa.me/91{s_item['mobile']}?text={urllib.parse.quote(raw_rem)}"
+                rem_link = f"https://wa.me/91{s_item['mobile']}?text={urllib.parse.quote(raw_rem)}"
                     dues_list.append({
                         "Roll ID": s_id,
                         "Name": s_item["name"],
