@@ -2514,7 +2514,11 @@ elif menu == "🚀 AI Social & Cyber Marketing Desk":
     with col_m2:
         output_lang = st.selectbox("Preferred Copy Language:", ["Assamese & English (Dual)", "Assamese Only", "English Only"])
 
-    promo_details = st.text_input("Special Offer / Highlight (Optional):", placeholder="e.g. Free Typing Demo, 20% Discount, Govt Certificate, New Batch Starts Next Monday")
+    col_p1, col_p2 = st.columns([2, 1])
+    with col_p1:
+        promo_details = st.text_input("Special Offer / Highlight (Optional):", placeholder="e.g. Free Typing Demo, 20% Discount, Govt Certificate, New Batch Starts Next Monday")
+    with col_p2:
+        contact_num = st.text_input("Contact Number (Editable):", value="+91 9101026718")
     if st.button("Generate High-Tech Viral Marketing Copy ⚡", use_container_width=True):
         import urllib.request
         import json
@@ -2533,10 +2537,10 @@ elif menu == "🚀 AI Social & Cyber Marketing Desk":
                 Special Highlights: {promo_details if promo_details else 'Standard high-tech admission benefits, practical lab, typing tests, govt-recognized certified courses'}
 
                 Generate two distinct marketing formats:
-                1. [WHATSAPP STATUS / BROADCAST] - Punchy, attractive emoji bullet points, urgent call to action, phone contact placeholder, and sleek formatting suitable for fast WhatsApp viewing.
+                1. [WHATSAPP STATUS / BROADCAST] - Punchy, attractive emoji bullet points, urgent call to action with Call/WhatsApp contact number ({contact_num if contact_num.strip() else '+91 9101026718'}), and sleek formatting suitable for fast WhatsApp viewing
                 2. [INSTAGRAM / FACEBOOK HIGH-TECH POST] - Engaging opening hook, high-tech cyber style body, professional hashtags (including #AssamTech #Thelamara #ComputerEducation #CyberSkills #SoftTechComputers #ZTC), and a clear registration invite.
 
-                Make the tone sound modern, cyber-oriented, ambitious, and encouraging for students and parents in Assam.
+               Make the tone sound modern, cyber-oriented, ambitious, and encouraging for students and parents in Assam. Always include the contact number {contact_num if contact_num.strip() else '+91 9101026718'} for admissions and enquiries (never use placeholders).
                 """
 
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={api_key}"
