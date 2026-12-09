@@ -331,7 +331,7 @@ def sync_all_to_cloud(conn):
         att_df = pd.DataFrame([dict(r) for r in conn.execute("SELECT student_id as 'Student ID', date as 'Date', time_in as 'Time In', status as 'Status', marked_by as 'Marked By' FROM attendance").fetchall()])
         if not att_df.empty: push_sheet_async("attendance_db", att_df)
 
-        syl_df = pd.DataFrame([dict(r) for r in conn.execute("SELECT date as 'Date', student_id as 'Student ID', teacher_name as 'Teacher', topic as 'Topic Covered', class_type as 'Mode', remarks as 'Feedback' FROM daily_class_logs").fetchall()])
+        syl_df = pd.DataFrame([dict(r) for r in conn.execute("SELECT date as 'Date', student_id as 'Student ID', teacher_name as 'Teacher', topic as 'Topic Covered', class_type as 'Mode', remarks as 'Feedback' FROM daily_class_logs")])
         if not syl_df.empty: push_sheet_async("syllabus_logs", syl_df)
 
         enq_df = pd.DataFrame([dict(r) for r in conn.execute("SELECT date as 'Date', name as 'Candidate Name', mobile as 'Mobile', course as 'Course Interested', address as 'Address' FROM enquiries").fetchall()])
@@ -449,19 +449,19 @@ def restore_database_from_cloud(conn):
     # Restore Syllabus & Class Activity Logs
     df_syl = fetch_sheet_data("syllabus_logs")
     if df_syl is not None and not df_syl.empty:
-        conn.execute("CREATE TABLE IF NOT EXISTS syllabus_logs (date TEXT, student_id TEXT, teacher_name TEXT, topic TEXT, class_type TEXT, remarks TEXT, mode TEXT, feedback TEXT)")  
+        conn.execute("CREATE TABLE IF NOT EXISTS daily_class_logs (date TEXT, student_id TEXT, teacher_name TEXT, topic TEXT, class_type TEXT, remarks TEXT, mode TEXT, feedback TEXT)")  
         for _, r in df_syl.iterrows():
             dt = str(r.get("Date", "")).strip()
             sid = str(r.get("Student ID", "")).strip()
             top = str(r.get("Topic Covered", "")).strip()
             if dt and sid and top:
            
-                chk = conn.execute("SELECT 1 FROM syllabus_logs WHERE date=? AND student_id=? AND topic=?", (dt, sid, top)).fetchone()
+                chk = conn.execute("SELECT 1 FROM daily_class_logs WHERE date=? AND student_id=? AND topic=?", (dt, sid, top)).fetchone()
                 if not chk:
                     conn.execute('''
-                        INSERT INTO syllabus_logs (date, student_id, teacher_name, topic, class_type, remarks)
+                        INSERT INTO daily_class_logs (date, student_id, teacher_name, topic, class_type, remarks)
                         VALUES (?, ?, ?, ?, ?, ?)
-                    ''', (dt, sid, str(r.get("Teacher", "")), top, str(r.get("Mode", "Regular")), str(r.get("Remarks", ""))))
+                    ''', (dt, sid, str(r.get("Teacher", "")), top, str(r.get("Mode", "Regular")), str(r.get("Feedback", r.get("Remarks", "")))))
         restored_items.append("Syllabus Logs")
 
     # Restore Typing Records
@@ -2072,13 +2072,16 @@ elif menu == "📊 Daily Class Activity (Lab/Theory)":
                 
         with tab_cl2:
             st.write("### 🔍 Filter & Review Class History")
-            col_f1, col_f2 = st.columns(2)
+            col_f1, col_f2, col_f3 = st.columns(3)
             with col_f1:
                 student_opts = ["-- All Students --"] + [f"{r['student_id']} - {r['name']}" for r in conn.execute("SELECT student_id, name FROM students ORDER BY name ASC").fetchall()]
                 sel_student_filter = st.selectbox("Filter by Student:", student_opts)
             with col_f2:
-                module_filter_opts = ["-- All Modules --", "MS Word", "MS Excel", "MS PowerPoint", "Adobe PageMaker", "Adobe Photoshop", "TallyPrime", "Tally.ERP 9", "HTML", "Python", "Paint", "Notepad", "Typing Master"]
+                module_filter_opts = ["-- All Modules --", "MS Word", "MS Excel", "MS PowerPoint", "Adobe PageMaker", "Adobe Photoshop", "TallyPrime", "Tally.ERP 9", "HTML", "Python", "Paint", "Notepad", "MS Access", "Internet", "Basic"]
                 sel_module_filter = st.selectbox("Filter by Module:", module_filter_opts)
+            with col_f3:
+                date_opts = ["-- All Dates --"] + [r["date"] for r in conn.execute("SELECT DISTINCT date FROM daily_class_logs ORDER BY date DESC").fetchall() if r["date"]]
+                sel_date_filter = st.selectbox("Filter by Date:", date_opts)
             # --- STUDENT PROGRESS CARD ---
             if sel_student_filter != "-- All Students --":
                 filter_sid = sel_student_filter.split(" - ")[0].strip()
@@ -2108,6 +2111,9 @@ elif menu == "📊 Daily Class Activity (Lab/Theory)":
                 WHERE 1=1
             """
             params = []
+            if sel_date_filter != "-- All Dates --":
+                query += " AND d.date = ?"
+                params.append(sel_date_filter)
             if sel_student_filter != "-- All Students --":
                 filter_sid = sel_student_filter.split(" - ")[0].strip()
                 query += " AND d.student_id = ?"
